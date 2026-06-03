@@ -4,7 +4,9 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.interactions.Actions;
 import org.testng.Assert;
+import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
@@ -33,7 +35,7 @@ public class Kiwi {
 
     }
 
-    @Test
+    @Test (priority = 1)
     public  void anasayfaBasliktesti(){
         //SENARYO 1:Sayfa basligini kontrol etmek
 
@@ -42,7 +44,7 @@ public class Kiwi {
         Assert.assertTrue(sayfaBasligi.contains("Kiwi.com"),"Sayfanin basligi hatali");
     }
 
-    @Test
+    @Test (priority = 2)
     public void tekYonUcusSecmetesti() throws InterruptedException {
         //SENARYO 2:ucus tipini tek yön secme
 
@@ -61,7 +63,33 @@ public class Kiwi {
         WebElement yeniucusTipi=driver.findElement(By.xpath("//div[text()='One-way']"));
         Assert.assertTrue(yeniucusTipi.isDisplayed());
 
+    }
 
+    @Test (priority = 3)
+    public void magazinelinkiAcmatesti() throws InterruptedException {
+        driver.findElement(By.xpath("(//a[contains(.,'Magazine')])[2]")).click();
+        Thread.sleep(2500);
+
+        //Acilan tüm sekmelerin kimliklerini alir ve en son döngüde en son actigi sekmenin kimligi olur
+        for (String pencerekimligi : driver.getWindowHandles()) {
+            driver.switchTo().window(pencerekimligi);
+        }
+
+       WebElement categoriesBasligi =driver.findElement(By.xpath("//*[text()=' Categories ']"));
+
+        Actions actions=new Actions(driver);
+        actions.scrollToElement(categoriesBasligi).perform();
+        Thread.sleep(2500);
+        Assert.assertTrue(categoriesBasligi.isDisplayed());
+        System.out.println("Categories basligi göründü");
+    }
+
+    @AfterMethod
+    public void tearDown() {
+        //test bittiginde tarayiciyi kapatma kodu yaziyoruz
+        if (driver != null) {
+            driver.quit();
+        }
     }
 
 }
